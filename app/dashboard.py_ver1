@@ -1,0 +1,21 @@
+
+import streamlit as st
+import time
+from redis import Redis
+
+r = Redis(host="127.0.0.1", port=6379, password="devpass123", decode_responses=True)
+
+st.title("📊 Redis Monitoring Dashboard")
+
+placeholder = st.empty()
+
+while True:
+    info = r.info()
+    with placeholder.container():
+        st.metric("Ops/sec", info.get("instantaneous_ops_per_sec"))
+        st.metric("Connected Clients", info.get("connected_clients"))
+        st.metric("Used Memory (MB)", round(info.get("used_memory")/(1024*1024), 2))
+        st.metric("Keyspace Hits", info.get("keyspace_hits"))
+        st.metric("Keyspace Misses", info.get("keyspace_misses"))
+    time.sleep(2)
+
