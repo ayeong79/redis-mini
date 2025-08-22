@@ -1,0 +1,119 @@
+
+#!/usr/bin/env bash
+set -euo pipefail
+
+# ─────────────────────────────────────────────────────────────
+# 설정
+# ─────────────────────────────────────────────────────────────
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+CONF_TMPL="${ROOT_DIR}/redis/redis.conf.tmpl"
+CONF_OUT="${ROOT_DIR}/redis/redis.conf"
+
+AOF_MODES=("yes" "no")
+POLICIES=("allkeys-lru" "allkeys-random" "volatile-lru")
+MAXMEM="256mb"
+
+REQS=100000           # 총 요청 수
+PIPE=50               # 파이프라인
+WARMUP_REQS=20000     # 워밍업
+CSV="${ROOT_DIR}/results.csv"
+PASS="devpass123"
+
+# ─────────────────────────────────────────────────────────────
+# 유틸 함수
+# ─────────────────────────────────────────────────────────────
+render_conf() {
+  local aof="$1" policy="$2"
+  sed \
+    -e "s/{{AOF}}/${aof}/g" \
+    -e "s/{{POLICY}}/${policy}/g" \
+    -e "s/{{MAXMEM}}/${MAXMEM}/g" \
+    "${CONF_TMPL}" > "${CONF_OUT}"
+  echo "[conf] AOF=${aof}, POLICY=${policy}, MAXMEM=${MAXMEM} → redis.conf 생성"
+}
+
+wait_redis() {
+  echo -n "[wait] Redis PING "
+  for i in {1..30}; do
+    if docker compose exec -T redis redis-cli -a "${PASS}" ping >/dev/null 2>&1; then
+      echo "OK"
+      return 0
+    fi
+    sleep 1
+    echo -n "."
+  done
+  echo "FAIL"; exit 1
+}
+
+info_field() {
+  # 사용법: info_field section key
+  local section="$1" key="$2"
+  docker compose exec -T redis redis-cli -a "${PASS}" INFO "${section}" \
+    | awk -F: -v k="${key}" '$1==k{gsub(/\r/,"",$2); print $2}'
+}
+
+ops_from_csv() {
+  # redis-benchmark --csv 출력에서 특정 라인의 ops/sec 숫자만 뽑기
+  # 사용법: ops_from_csv "SET" <<< "$CSV_OUTPUT"
+  local op="$1"
+  awk -F, -v op="\"${op}\"" '$1==op {gsub(/"/,"",$2); gsub(/ /,"",$2); print $2}'
+}
+
+# ─────────────────────────────────────────────────────────────
+# CSV 헤더
+# ─────────────────────────────────────────────────────────────
+if [[ ! -f "${CSV}" ]]; then
+  echo "timestamp,aof,policy,set_ops_per_sec,get_ops_per_sec,used_memory_mb,evicted_keys" > "${CSV}"
+fi
+
+# ─────────────────────────────────────────────────────────────
+# 메인 루프
+# ─────────────────────────────────────────────────────────────
+for aof in "${AOF_MODES[@]}"; do
+  for policy in "${POLICIES[@]}"; do
+    echo "============================================================"
+    echo "[case] AOF=${aof} | POLICY=${policy}"
+
+    # 1) 설정 생성
+    render_conf "${aof}" "${policy}"
+
+    # 2) 재시작
+    docker compose restart redis
+    wait_redis
+
+    # 3) 워밍업 (부하로 warmed cache/conn)
+    echo "[warmup] ${WARMUP_REQS} reqs"
+    docker compose exec -T redis redis-benchmark -a "${PASS}" -n "${WARMUP_REQS}" -q >/dev/null
+
+    # 4) SET/GET 벤치마크 (CSV)
+    echo "[bench] SET/GET n=${REQS} P=${PIPE}"
+    BENCH_OUT=$(docker compose exec -T redis \
+      redis-benchmark -a "${PASS}" -t set,get -n "${REQS}" -P "${PIPE}" --csv)
+
+    # 5) 결과 파싱
+    SET_OPS=$(echo "${BENCH_OUT}" | ops_from_csv "SET")
+    GET_OPS=$(echo "${BENCH_OUT}" | ops_from_csv "GET")
+    echo "[result] SET=${SET_OPS} ops/s | GET=${GET_OPS} ops/s"
+
+    # 6) 메모리 / evicted keys 수집
+    USED_BYTES=$(info_field memory used_memory)
+    if [[ -z "${USED_BYTES}" ]]; then USED_BYTES=0; fi
+    USED_MB=$(python3 - <<EOF
+b=${USED_BYTES}
+print(round(b/1024/1024,2))
+EOF
+)
+    EVICTED=$(info_field stats evicted_keys)
+    if [[ -z "${EVICTED}" ]]; then EVICTED=0; fi
+
+    # 7) CSV 기록
+    TS=$(date +"%Y-%m-%d %H:%M:%S")
+    echo "${TS},${aof},${policy},${SET_OPS},${GET_OPS},${USED_MB},${EVICTED}" >> "${CSV}"
+    echo "[csv] ${CSV} 에 한 줄 추가"
+
+  done
+done
+
+echo "============================================================"
+echo "[done] 모든 조합 완료 → ${CSV}"
+

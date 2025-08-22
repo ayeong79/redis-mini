@@ -1,0 +1,14 @@
+
+bind 0.0.0.0
+protected-mode yes
+requirepass devpass123
+
+# ▼ 변수화되는 부분
+appendonly {{AOF}}
+appendfsync everysec
+
+maxmemory {{MAXMEM}}
+maxmemory-policy {{POLICY}}
+
+notify-keyspace-events Ex
+
