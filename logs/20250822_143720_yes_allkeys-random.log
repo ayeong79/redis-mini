@@ -1,0 +1,39 @@
+[2025-08-22 14:37:20] [conf] AOF=yes, POLICY=allkeys-random, MAXMEM=256mb → redis.conf 생성
+Container redis-local  Restarting
+Container redis-local  Started
+[2025-08-22 14:37:20] [wait] Redis ready (simple ping test)  OK
+[2025-08-22 14:37:23] [config] effective values after restart:
+[2025-08-22 14:37:23]   - appendonly = yes
+[2025-08-22 14:37:23]   - maxmemory = 268435456
+[2025-08-22 14:37:24]   - maxmemory-policy = allkeys-random
+[2025-08-22 14:37:24] [warmup] 20000 reqs
+ PING_INLINE: rps=0.0 (overall: nan) avg_msec=nan (overall: nan)                                                                PING_INLINE: 138888.89 requests per second, p50=0.183 msec
+ PING_MBULK: rps=53900.0 (overall: 128333.3) avg_msec=0.203 (overall: 0.203)                                                                            PING_MBULK: 132450.34 requests per second, p50=0.191 msec
+ SET: 136986.30 requests per second, p50=0.191 msec
+ GET: rps=27508.0 (overall: 125036.4) avg_msec=0.213 (overall: 0.213)                                                                     GET: 136054.42 requests per second, p50=0.191 msec
+ INCR: 138888.89 requests per second, p50=0.191 msec
+ LPUSH: rps=6318.7 (overall: 122000.0) avg_msec=0.232 (overall: 0.232)                                                                      LPUSH: 147058.81 requests per second, p50=0.191 msec
+ RPUSH: rps=68960.0 (overall: 136825.4) avg_msec=0.196 (overall: 0.196)                                                                       RPUSH: 138888.89 requests per second, p50=0.191 msec
+ LPOP: 144927.55 requests per second, p50=0.191 msec
+ RPOP: rps=46736.0 (overall: 129822.2) avg_msec=0.207 (overall: 0.207)                                                                      RPOP: 134228.19 requests per second, p50=0.191 msec
+ SADD: 133333.33 requests per second, p50=0.191 msec
+ HSET: rps=19464.0 (overall: 124769.2) avg_msec=0.213 (overall: 0.213)                                                                      HSET: 135135.14 requests per second, p50=0.183 msec
+ SPOP: rps=64151.4 (overall: 114198.6) avg_msec=0.260 (overall: 0.260)                                                                      SPOP: 119760.48 requests per second, p50=0.191 msec
+ ZADD: 138888.89 requests per second, p50=0.183 msec
+ ZPOPMIN: rps=37388.0 (overall: 121389.6) avg_msec=0.215 (overall: 0.215)                                                                         ZPOPMIN: 132450.34 requests per second, p50=0.191 msec
+ LPUSH (needed to benchmark LRANGE): 149253.73 requests per second, p50=0.191 msec
+ LRANGE_100 (first 100 elements): rps=6544.0 (overall: 43052.6) avg_msec=0.589 (overall: 0.589)                                                                                               LRANGE_100 (first 100 elements): rps=44035.9 (overall: 43906.6) avg_msec=0.574 (overall: 0.576)                                                                                                LRANGE_100 (first 100 elements): 43859.65 requests per second, p50=0.575 msec
+ LRANGE_300 (first 300 elements): rps=7792.0 (overall: 23756.1) avg_msec=1.053 (overall: 1.053)                                                                                               LRANGE_300 (first 300 elements): rps=24008.0 (overall: 23945.9) avg_msec=1.046 (overall: 1.047)                                                                                                LRANGE_300 (first 300 elements): rps=23661.4 (overall: 23823.6) avg_msec=1.060 (overall: 1.053)                                                                                                LRANGE_300 (first 300 elements): rps=23748.0 (overall: 23801.0) avg_msec=1.057 (overall: 1.054)                                                                                                LRANGE_300 (first 300 elements): 23781.21 requests per second, p50=1.055 msec
+ LRANGE_500 (first 500 elements): rps=15091.6 (overall: 15588.5) avg_msec=1.605 (overall: 1.605)                                                                                                LRANGE_500 (first 500 elements): rps=15609.6 (overall: 15599.2) avg_msec=1.597 (overall: 1.601)                                                                                                LRANGE_500 (first 500 elements): rps=15521.9 (overall: 15573.2) avg_msec=1.608 (overall: 1.603)                                                                                                LRANGE_500 (first 500 elements): rps=15580.0 (overall: 15574.9) avg_msec=1.605 (overall: 1.604)                                                                                                LRANGE_500 (first 500 elements): rps=15536.0 (overall: 15567.1) avg_msec=1.610 (overall: 1.605)                                                                                                LRANGE_500 (first 500 elements): 15564.20 requests per second, p50=1.607 msec
+ LRANGE_600 (first 600 elements): rps=11587.3 (overall: 13904.8) avg_msec=1.795 (overall: 1.795)                                                                                                LRANGE_600 (first 600 elements): rps=13912.0 (overall: 13908.7) avg_msec=1.799 (overall: 1.797)                                                                                                LRANGE_600 (first 600 elements): rps=13888.4 (overall: 13901.5) avg_msec=1.794 (overall: 1.796)                                                                                                LRANGE_600 (first 600 elements): rps=13928.0 (overall: 13908.4) avg_msec=1.796 (overall: 1.796)                                                                                                LRANGE_600 (first 600 elements): rps=13932.0 (overall: 13913.3) avg_msec=1.794 (overall: 1.796)                                                                                                LRANGE_600 (first 600 elements): 13908.21 requests per second, p50=1.799 msec
+ MSET (10 keys): rps=11368.0 (overall: 129181.8) avg_msec=0.235 (overall: 0.235)                                                                                MSET (10 keys): 147058.81 requests per second, p50=0.207 msec
+ XADD: rps=75924.3 (overall: 140125.0) avg_msec=0.190 (overall: 0.190)                                                                      XADD: 140845.06 requests per second, p50=0.183 msec[2025-08-22 14:37:30] [bench] SET/GET n=100000 P=50
+[DEBUG] ---- BENCH_RAW ----
+"test","rps","avg_latency_ms","min_latency_ms","p50_latency_ms","p95_latency_ms","p99_latency_ms","max_latency_ms"
+"SET","1428571.38","1.585","0.272","1.583","1.855","2.047","2.247"
+"GET","2500000.00","0.880","0.240","0.871","1.127","1.255","1.519"
+[DEBUG] --------------------
+[2025-08-22 14:37:31] [result] SET=1428571.38 ops/s | GET=2500000.00 ops/s
+Warning: Using a password with '-a' or '-u' option on the command line interface may not be safe.
+Warning: Using a password with '-a' or '-u' option on the command line interface may not be safe.
+[2025-08-22 14:37:31] [csv] /Users/aeyong/Desktop/redis-mini/redis-mini/results.csv 에 한 줄 추가
